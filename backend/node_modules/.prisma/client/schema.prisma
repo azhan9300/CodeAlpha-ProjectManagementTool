@@ -1,0 +1,89 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String          @id @default(uuid())
+  name          String
+  email         String          @unique
+  password      String
+  projects      Project[] // 👈 add this line
+  ProjectMember ProjectMember[]
+  Task          Task[]
+  Comment       Comment[]
+}
+
+model Project {
+  id          String          @id @default(uuid())
+  name        String
+  description String?
+  ownerId     String
+  owner       User            @relation(fields: [ownerId], references: [id])
+  members     ProjectMember[]
+  boards      Board[]
+  createdAt   DateTime        @default(now())
+}
+
+model ProjectMember {
+  id        String  @id @default(uuid())
+  project   Project @relation(fields: [projectId], references: [id])
+  projectId String
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String
+  role      String  @default("member")
+}
+
+model Board {
+  id        String   @id @default(uuid())
+  name      String
+  project   Project  @relation(fields: [projectId], references: [id])
+  projectId String
+  lists     List[]
+  createdAt DateTime @default(now())
+}
+
+model List {
+  id       String @id @default(uuid())
+  name     String
+  board    Board  @relation(fields: [boardId], references: [id])
+  boardId  String
+  tasks    Task[]
+  position Int    @default(0)
+}
+
+model Task {
+  id           String    @id @default(uuid())
+  title        String
+  description  String?
+  list         List      @relation(fields: [listId], references: [id])
+  listId       String
+  assignedTo   User?     @relation(fields: [assignedToId], references: [id])
+  assignedToId String?
+  status       String    @default("todo")
+  comments     Comment[]
+  createdAt    DateTime  @default(now())
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  task      Task     @relation(fields: [taskId], references: [id])
+  taskId    String
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  data      String? // changed from Json? to String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,8 @@
+# CodeAlpha ProjectManagementTool - Frontend
+
+Frontend built with Vite + React + Tailwind.
+
+Setup:
+1. cd frontend
+2. npm install
+3. npm run dev
